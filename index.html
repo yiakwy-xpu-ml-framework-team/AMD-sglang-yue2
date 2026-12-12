@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="description" content="YuE2 INT8 H128 vs BF16 listening comparison on AMD Strix Halo: ODE2/ODE32, generation times, RMS/peak, instrumental intros and isolated vocals.">
+<link rel="canonical" href="https://github.sglang-yue2.amd.io/">
+<meta property="og:title" content="YuE2 INT8 / BF16 listening comparison">
+<meta property="og:description" content="YuE2 ODE2/ODE32 listening comparison with generation times, intro/vocal stems, RMS and peak.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://github.sglang-yue2.amd.io/">
+<meta name="theme-color" content="#0d1117">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YuE2 INT8 / BF16 listening comparison</title>
+<style>
+:root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --muted:#8b949e; --blue:#58a6ff; --green:#3fb950; --orange:#d29922; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+main { max-width:1600px; margin:0 auto; padding:32px 22px 60px; }
+h1 { font-size:30px; margin:0 0 6px; }
+h2 { margin-top:36px; border-bottom:1px solid var(--line); padding-bottom:8px; }
+h3 { margin:0 0 10px; font-size:16px; }
+p { color:#c9d1d9; }
+a { color:var(--blue); }
+code { background:#21262d; padding:2px 5px; border-radius:5px; font-size:13px; }
+.muted, .hint { color:var(--muted); font-size:12px; }
+.hint { display:block; margin-top:4px; }
+.lead { color:var(--muted); max-width:1000px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin:18px 0; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; }
+.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+.badge.bf16 { background:#1f6feb33; color:#79c0ff; border:1px solid #1f6feb66; }
+.badge.int8 { background:#23863633; color:#7ee787; border:1px solid #23863666; }
+.num { white-space:nowrap; }
+.note { min-width:240px; }
+.wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; min-width:1500px; font-size:13px; }
+th, td { border-bottom:1px solid var(--line); padding:10px 9px; vertical-align:top; text-align:left; }
+th { background:#21262d; position:sticky; top:0; z-index:2; font-size:12px; color:#c9d1d9; }
+tr:hover td { background:#161b2288; }
+audio { width:230px; height:32px; }
+ul { color:#c9d1d9; }
+.warn { border-left:3px solid var(--orange); padding-left:12px; color:#e3b341; }
+</style></head><body><main>
+<h1>YuE2 INT8 / BF16 listening comparison</h1>
+<p class="lead">40.96 s standard requests (1024 semantic tokens, <code>--abc 128 --frames 1024</code>, seed 831001, <code>cot=full</code>), plus one 2048-token ODE32 run. Audio is separated into a pure instrumental intro (when present), an isolated vocal stem, and the full mix.</p>
+<p class="muted">Page generated 2026-12-11 from the INT8 H128 / BF16 runs below. Original 48 kHz WAVs were produced locally and are not committed; this page uses 128 kbps MP3 copies.</p>
+
+<div class="panel">
+<b>How to read the generation time.</b> <code>total</code> is the server's measured <code>inference_time_s</code>;
+the small line shows the AR / NAR / VAE stage times. Warm-server runs are shown; the first run after a
+server restart can be slower. <code>RMS</code> is the root-mean-square amplitude in int16 units: a rough
+average loudness. <code>peak</code> is the maximum absolute sample; 32767 is full scale, so 32k is near
+full scale and 14k has more headroom. Neither number is a quality score.
+<p><b>中文：</b><code>total</code> 是服务端实测 <code>inference_time_s</code>；下面小字是 AR / NAR / VAE 分段时间。
+<code>RMS</code> 是 int16 采样的均方根振幅，大致代表整体响度；<code>peak</code> 是最大绝对采样值，
+32767 为满幅，32k 接近满幅，14k 则有更多余量。两者都不是音质评分，音质需要试听。</p>
+</div>
+
+<div class="panel warn">
+<b>Known caveats.</b> The 2048-token ODE32 run stopped at 59.00 s instead of the expected ~68–82 s (early EOS).
+Two INT8 ODE32 runs with the same seed produced different intros (0.17 s vs 9.81 s), so sampling is not
+bit-deterministic. <code>cot=off</code> runs are <b>not</b> included: the BF16 and INT8 <code>cot=off</code>
+outputs were byte-identical, so they are not a valid precision comparison.
+</div>
+
+<h2>All tracks</h2>
+<div class="wrap"><table>
+<thead><tr>
+<th>track</th><th>model / ODE</th><th>generation time</th><th>audio</th><th>vocal onset</th>
+<th>instrumental intro</th><th>isolated vocal</th><th>full mix</th><th>notes</th>
+</tr></thead>
+<tbody><tr>
+<td><code>bf16_ode2_1024</code><br><span class="muted">warm run</span></td>
+<td><span class="badge bf16">BF16 exact</span><br><span class="muted">ODE 2</span></td>
+<td class="num"><b>70.38 s</b><br><span class="hint">AR 63.93 · NAR 2.02 · VAE 4.42</span></td>
+<td class="num">40.96 s<br><span class="hint">RMS 3339 · peak 32283</span></td>
+<td class="num">11.21 s</td>
+<td><audio controls preload="none" src="audio/bf16_ode2_1024_intro.mp3"></audio><br><span class="hint">Pure instrumental intro, 11.21s; vocals enter at 11.21s.<br><span class="hint">Use this player to compare the pure instrumental opening.</span></span></td>
+<td><audio controls preload="none" src="audio/bf16_ode2_1024_vocal.mp3"></audio><br><span class="hint">Isolated vocal stem (Demucs htdemucs), from 11.11s.</span></td>
+<td><audio controls preload="none" src="audio/bf16_ode2_1024_full.mp3"></audio></td>
+<td class="note">40.96 s request; BF16 baseline.<br><b>Listener note:</b> pure instrumental intro; compare with INT8 ODE32 2048 below.</td>
+</tr><tr>
+<td><code>int8_ode2_1024</code><br><span class="muted">warm run</span></td>
+<td><span class="badge int8">INT8 H128</span><br><span class="muted">ODE 2</span></td>
+<td class="num"><b>46.96 s</b><br><span class="hint">AR 43.99 · NAR 1.04 · VAE 1.92</span></td>
+<td class="num">40.96 s<br><span class="hint">RMS 2511 · peak 13830</span></td>
+<td class="num">0.18 s<br><span class="hint">immediate</span></td>
+<td><span class="muted">—</span><br><span class="hint">Vocals enter at 0.0s; no standalone instrumental intro.</span></td>
+<td><audio controls preload="none" src="audio/int8_ode2_1024_vocal.mp3"></audio><br><span class="hint">Isolated vocal stem (Demucs htdemucs), from 0.08s.</span></td>
+<td><audio controls preload="none" src="audio/int8_ode2_1024_full.mp3"></audio></td>
+<td class="note">40.96 s request; INT8 H128.</td>
+</tr><tr>
+<td><code>bf16_ode32_1024</code><br><span class="muted">warm run</span></td>
+<td><span class="badge bf16">BF16 exact</span><br><span class="muted">ODE 32</span></td>
+<td class="num"><b>80.29 s</b><br><span class="hint">AR 62.83 · NAR 15.54 · VAE 1.91</span></td>
+<td class="num">40.96 s<br><span class="hint">RMS 3087 · peak 28239</span></td>
+<td class="num">0.00 s<br><span class="hint">immediate</span></td>
+<td><span class="muted">—</span><br><span class="hint">Vocals enter at 0.0s; no standalone instrumental intro.</span></td>
+<td><audio controls preload="none" src="audio/bf16_ode32_1024_vocal.mp3"></audio><br><span class="hint">Isolated vocal stem (Demucs htdemucs), from 0.00s.</span></td>
+<td><audio controls preload="none" src="audio/bf16_ode32_1024_full.mp3"></audio></td>
+<td class="note">40.96 s request; BF16 ODE32.</td>
+</tr><tr>
+<td><code>int8_ode32_1024</code><br><span class="muted">warm run</span></td>
+<td><span class="badge int8">INT8 H128</span><br><span class="muted">ODE 32</span></td>
+<td class="num"><b>65.79 s</b><br><span class="hint">AR 45.21 · NAR 16.16 · VAE 4.41</span></td>
+<td class="num">40.96 s<br><span class="hint">RMS 3310 · peak 29751</span></td>
+<td class="num">9.81 s</td>
+<td><audio controls preload="none" src="audio/int8_ode32_1024_intro.mp3"></audio><br><span class="hint">Pure instrumental intro, 9.81s; vocals enter at 9.81s.<br><span class="hint">Use this player to compare the pure instrumental opening.</span></span></td>
+<td><audio controls preload="none" src="audio/int8_ode32_1024_vocal.mp3"></audio><br><span class="hint">Isolated vocal stem (Demucs htdemucs), from 9.71s.</span></td>
+<td><audio controls preload="none" src="audio/int8_ode32_1024_full.mp3"></audio></td>
+<td class="note">40.96 s request; INT8 ODE32, second run.<br><b>Listener note:</b> this warm run has a 9.81 s intro; run1 below starts with vocals at 0.17 s.</td>
+</tr><tr>
+<td><code>int8_ode32_1024_run1</code><br><span class="muted">run1 run</span></td>
+<td><span class="badge int8">INT8 H128</span><br><span class="muted">ODE 32</span></td>
+<td class="num"><b>61.12 s</b><br><span class="hint">AR 43.93 · NAR 15.29 · VAE 1.89</span></td>
+<td class="num">40.96 s<br><span class="hint">RMS 2540 · peak 13811</span></td>
+<td class="num">0.17 s<br><span class="hint">immediate</span></td>
+<td><span class="muted">—</span><br><span class="hint">Vocals enter at 0.0s; no standalone instrumental intro.</span></td>
+<td><audio controls preload="none" src="audio/int8_ode32_1024_run1_vocal.mp3"></audio><br><span class="hint">Isolated vocal stem (Demucs htdemucs), from 0.07s.</span></td>
+<td><audio controls preload="none" src="audio/int8_ode32_1024_run1_full.mp3"></audio></td>
+<td class="note">Same request as above, first run: shows run-to-run variance.<br><b>Variance:</b> same request as above but no instrumental intro; this is why both runs are listed.</td>
+</tr><tr>
+<td><code>int8_ode32_2048</code><br><span class="muted">single run</span></td>
+<td><span class="badge int8">INT8 H128</span><br><span class="muted">ODE 32</span></td>
+<td class="num"><b>89.59 s</b><br><span class="hint">AR 61.95 · NAR 21.08 · VAE 6.56</span></td>
+<td class="num">59.00 s<br><span class="hint">RMS 2889 · peak 28433</span></td>
+<td class="num">9.81 s</td>
+<td><audio controls preload="none" src="audio/int8_ode32_2048_intro.mp3"></audio><br><span class="hint">Pure instrumental intro, 9.81s; vocals enter at 9.81s.<br><span class="hint">Use this player to compare the pure instrumental opening.</span></span></td>
+<td><audio controls preload="none" src="audio/int8_ode32_2048_vocal.mp3"></audio><br><span class="hint">Isolated vocal stem (Demucs htdemucs), from 9.71s.</span></td>
+<td><audio controls preload="none" src="audio/int8_ode32_2048_full.mp3"></audio></td>
+<td class="note">2048-token request; stopped at 59.00 s instead of the expected ~68-82 s (early EOS).<br><b>Listener note:</b> pure instrumental intro; user found its melody close to BF16 ODE2.</td>
+</tr></tbody></table></div>
+
+<h2>Instrumental-intro comparison</h2>
+<p class="hint">Only tracks with a detected pure instrumental opening (&gt;= 0.5 s) are shown. The intro is taken from the full mix; the vocal stem is silent there.</p>
+<div class="grid"><div class="card">
+<h3>bf16_ode2_1024 <span class="muted">(11.21s intro)</span></h3>
+<audio controls preload="none" src="audio/bf16_ode2_1024_intro.mp3"></audio>
+<p class="hint">Pure instrumental intro, 11.21s; vocals enter at 11.21s.</p>
+</div><div class="card">
+<h3>int8_ode32_1024 <span class="muted">(9.81s intro)</span></h3>
+<audio controls preload="none" src="audio/int8_ode32_1024_intro.mp3"></audio>
+<p class="hint">Pure instrumental intro, 9.81s; vocals enter at 9.81s.</p>
+</div><div class="card">
+<h3>int8_ode32_2048 <span class="muted">(9.81s intro)</span></h3>
+<audio controls preload="none" src="audio/int8_ode32_2048_intro.mp3"></audio>
+<p class="hint">Pure instrumental intro, 9.81s; vocals enter at 9.81s.</p>
+</div></div>
+
+<h2>Method and reproduction</h2>
+<div class="panel">
+<ul>
+<li><b>Separation:</b> <code>demucs</code> <code>htdemucs</code> (4 stems); the isolated vocal player is the Demucs vocal stem, intro/full are the original mix.</li>
+<li><b>Vocal onset:</b> 50 ms RMS frames on the vocal stem; first 3 sustained frames above a noise-floor-relative threshold; values below 0.5 s are shown as 0 (vocals immediately).</li>
+<li><b>MP3:</b> 44.1/48 kHz stereo, 128 kbps, for repository size; original 48 kHz WAVs are kept outside the repository.</li>
+<li><b>Server:</b> INT8 H128 delta checkpoint and the BF16 reference model, both on AMD Strix Halo (gfx1151).</li>
+<li><b>Standard request:</b> <code>bash test_yue2.sh --tokens 1024 --abc 128 --frames 1024 --ode &lt;2|32&gt; --name &lt;name&gt;</code>; ODE32 long test uses <code>--tokens 2048</code>.</li>
+</ul>
+<p><b>Source:</b> <code>manifest.json</code> contains the exact per-track values and file names. The static page is
+<code>index.html</code>; GitHub renders <code>README.md</code> as the repository entry.</p>
+</div>
+
+<h2>GitHub</h2>
+<div class="panel">
+<p>This directory is self-contained: commit <code>README.md</code>, <code>index.html</code>, <code>manifest.json</code>,
+and <code>audio/*.mp3</code>. For GitHub Pages, publish the directory as a static site (or copy it under
+<code>docs/</code> if your Pages source is <code>/docs</code>). The MP3s are intentionally small (~8.5 MB total).</p>
+</div>
+</main></body></html>
